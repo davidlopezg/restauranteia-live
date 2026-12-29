@@ -116,8 +116,19 @@ export const ListPage = ({ entidad }: ListPageProps) => {
 
     return (
         <div className="flex flex-col gap-4">
-            <header className="flex items-center justify-between gap-3">
-                <h1 className="text-lg font-semibold text-primary">{ENTITY_PLURAL[entidad]}</h1>
+            <header className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                <div>
+                    <h1 className="text-lg font-semibold text-primary">{ENTITY_PLURAL[entidad]}</h1>
+                    <p className="text-sm text-tertiary">
+                        {entidad === "ideas"
+                            ? "Biblioteca de inspiración y referencias. Una idea puede convertirse en uno o varios conceptos, pero todavía no es un producto desarrollado."
+                            : entidad === "agendas"
+                                ? "Conceptos que queremos desarrollar. Cada concepto reúne su objetivo y las pruebas realizadas; aquí no se guardan ideas sueltas ni productos ya aprobados."
+                                : entidad === "catalogos"
+                                    ? "Productos aprobados e incorporados a la oferta de Sol de Nit, con su información operativa y receta definitiva."
+                                    : "Consulta y gestiona los registros de esta sección."}
+                    </p>
+                </div>
                 <button
                     type="button"
                     onClick={() => navigate(`/${entidad}/new`)}
