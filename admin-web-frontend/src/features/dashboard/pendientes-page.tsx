@@ -52,7 +52,7 @@ export const PendientesPage = () => {
         <div className="space-y-4">
             <header>
                 <h1 className="text-lg font-semibold text-primary">Pendientes</h1>
-                <p className="text-sm text-tertiary">Derivado del estado real de cada desarrollo.</p>
+                <p className="text-sm text-tertiary">Acciones necesarias para avanzar conceptos que ya están en desarrollo, priorizadas según su estado y tiempo sin actividad.</p>
             </header>
 
             {(["ROJO", "NARANJA", "AMARILLO", "VERDE"] as const).map(key => {

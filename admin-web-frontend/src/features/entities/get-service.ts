@@ -57,7 +57,7 @@ export const getService = (entidad: EntityKind) => SERVICES[entidad];
 export const ENTITY_SINGULAR: Record<EntityKind, string> = {
     tests: "Prueba",
     ideas: "Idea",
-    agendas: "Agenda",
+    agendas: "Concepto",
     catalogos: "Catálogo",
 };
 
@@ -65,6 +65,6 @@ export const ENTITY_SINGULAR: Record<EntityKind, string> = {
 export const ENTITY_PLURAL: Record<EntityKind, string> = {
     tests: "Pruebas",
     ideas: "Ideas",
-    agendas: "Pruebas",
+    agendas: "Conceptos",
     catalogos: "Catálogo",
 };
