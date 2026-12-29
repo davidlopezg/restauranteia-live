@@ -54,7 +54,9 @@ Esta ampliación requiere una migración SQL y cambios de interfaz. No se ha apl
 
 | Término | Qué es |
 |---|---|
-| **Agenda** | Concepto de desarrollo: "Pizza de temporada con manzana y gorgonzola". Vive en `agendas`. |
+| **Idea** | Inspiración o referencia encontrada en cualquier fuente. Vive en `ideas`. |
+| **Concepto** | Propuesta concreta que decidimos desarrollar. En la aplicación se guarda técnicamente como Agenda, en `agendas`. |
+| **Producto aprobado** | Concepto que ha superado las pruebas y la validación final (`VALIDACION`), pendiente de incorporarse al Catálogo. |
 | **Prueba** | Una iteración concreta del concepto. #1, #2, #3… cada una con su receta + resultado. Vive en `development_tests`. |
 | **Ficha de prueba** | Texto técnico generado por IA para esa iteración (ingredientes, pasos, tiempos, temperaturas). Vive en `development_tests.ficha_generada`. |
 | **Comentario** | Nota libre cronológica de la prueba (ej: "David dice subir sal", "el horno tardó más de lo esperado"). Vive en `test_comments`. |
@@ -355,8 +357,8 @@ El panel deriva su contenido del estado real de los desarrollos:
 
 ## Flujo resumido de referencia
 
-El ciclo principal se comunica en cuatro etapas: **Idea → Concepto → Pruebas → Catálogo**. En la app, Idea corresponde a la Biblioteca de Ideas; Concepto se gestiona como Agenda; Pruebas son las iteraciones vinculadas a esa Agenda; Catálogo contiene productos aprobados.
+El ciclo principal tiene cinco etapas: **Idea → Concepto → Pruebas → Producto aprobado → Catálogo**. Idea corresponde a la Biblioteca de Ideas; Concepto se gestiona técnicamente como Agenda; Pruebas son las iteraciones vinculadas a ese Concepto; Producto aprobado corresponde a la validación final (`VALIDACION`); Catálogo contiene los productos aprobados que ya se han incorporado.
 
-Las **Sugerencias semanales** sirven para seleccionar y priorizar propuestas. No son una Agenda ni una prueba.
+Las **Sugerencias semanales** son una capa transversal de planificación: pueden priorizar Ideas, Conceptos y productos aprobados del Catálogo. No son una etapa del ciclo, no son una Agenda ni una prueba y no modifican por sí mismas el estado del elemento de origen.
 
 La guía funcional para el usuario está en la página `/documentacion` y el resumen del ciclo permanece visible en todas las páginas autenticadas.
