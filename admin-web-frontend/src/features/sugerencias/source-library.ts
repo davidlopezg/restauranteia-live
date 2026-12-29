@@ -11,6 +11,7 @@ type AgendaRow = {
     titulo: string;
     estado_desarrollo: string | null;
     objetivo: string | null;
+    etiquetas: string[] | null;
 };
 type CatalogoRow = {
     id: string;
@@ -61,7 +62,7 @@ export function buildSuggestionLibrary(
             id: agenda.id,
             titulo: agenda.titulo,
             descripcion: agenda.objetivo,
-            categorias: null,
+            categorias: agenda.etiquetas,
             etapa: agendaStage(agenda.estado_desarrollo),
         })),
         ...catalogos.map(catalogo => ({
