@@ -114,7 +114,7 @@ export const SugerenciasPage = () => {
         const [suggestionsResult, ideasResult, agendasResult, catalogosResult, agendaCatalogoResult] = await Promise.all([
             supabase.from("sugerencias_semanales").select("*").eq("semana_inicio", week).order("created_at", { ascending: true }),
             supabase.from("ideas").select("id,titulo,descripcion,categorias").order("titulo", { ascending: true }).limit(1000),
-            supabase.from("agendas").select("id,titulo,estado_desarrollo,objetivo").order("titulo", { ascending: true }).limit(1000),
+            supabase.from("agendas").select("id,titulo,estado_desarrollo,objetivo,etiquetas").order("titulo", { ascending: true }).limit(1000),
             supabase.from("catalogos").select("id,titulo,categorias,ingredientes").order("titulo", { ascending: true }).limit(1000),
             supabase.from("agenda_catalogo").select("agenda_id,catalogo_id"),
         ]);
