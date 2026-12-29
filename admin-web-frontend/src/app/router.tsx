@@ -4,6 +4,7 @@ import { HashRouter, Route, Routes, useNavigate } from "react-router";
 import type { NavigateOptions } from "react-router";
 import { Shell } from "@/app/shell";
 import { HomePage } from "@/features/home/home-page";
+import { SugerenciasPage } from "@/features/sugerencias/sugerencias-page";
 import { PipelinePage } from "@/features/pipeline/pipeline-page";
 import { ListPage } from "@/features/entities/list-page";
 import { DetailPage } from "@/features/entities/detail-page";
@@ -49,6 +50,7 @@ const RouterBridge = () => {
                     {/* Pipeline */}
                     <Route path="desarrollo" element={<PipelinePage />} />
                     {/* Entidades CRUD */}
+                    <Route path="sugerencias" element={<SugerenciasPage />} />
                     <Route path="ideas" element={<ListPage entidad="ideas" />} />
                     <Route path="ideas/new" element={<NewPage entidad="ideas" />} />
                     <Route path="ideas/:id" element={<DetailPage entidad="ideas" />} />
