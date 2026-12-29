@@ -26,6 +26,7 @@ import { StatusPill } from "@/features/layout/status-pill";
 const ICONS: Record<string, typeof Home01> = {
     dashboard: Home01,
     ideas: Lightbulb01,
+    sugerencias: Bookmark,
     agendas: Calendar,
     pipeline: ChartBreakoutSquare,
     pendientes: PieChart01,
