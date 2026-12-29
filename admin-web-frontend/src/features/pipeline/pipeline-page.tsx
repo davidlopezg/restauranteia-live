@@ -29,7 +29,7 @@ export const PipelinePage = () => (
 
         <PlaceholderPage
             title="Detalle rápido"
-            phase="Click en una card para abrir el detalle completo de la agenda."
+            phase="Click en una card para abrir el detalle completo del concepto."
         />
     </div>
 );
