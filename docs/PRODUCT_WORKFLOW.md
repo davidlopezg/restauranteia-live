@@ -5,6 +5,51 @@
 
 ---
 
+## Flujo oficial de producto
+
+El ciclo de vida gastronómico de Sol de Nit se entiende en cinco etapas:
+
+```
+IDEA → CONCEPTO → PRUEBAS → PRODUCTO APROBADO → CATÁLOGO
+```
+
+| Etapa | Significado | Dónde vive |
+|---|---|---|
+| **Idea** | Inspiración o descubrimiento que puede proceder de cualquier fuente. Todavía no existe el compromiso de desarrollarla. | `ideas` |
+| **Concepto** | Idea que se decide desarrollar y se concreta como propuesta gastronómica: objetivo, combinación, ingredientes y planteamiento inicial. | `agendas`, estado `CONCEPTO` |
+| **Pruebas** | Experimentación y validación de receta, ingredientes, cantidades, proveedores, costes, presentación y resultado. Se conserva el historial de iteraciones. | `agendas` + `development_tests` |
+| **Producto aprobado** | Desarrollo que ha superado el checklist y tiene receta e imagen definitivas; está listo para incorporarse al catálogo. | `agendas`, estado `VALIDACION` |
+| **Catálogo** | Producto incorporado formalmente, con su ficha y datos definitivos para consulta y comercialización. | `catalogos` |
+
+### Ejemplo
+
+Una pizza de higos, prosciutto y queso azul encontrada en una revista comienza como **Idea**. Cuando decidimos trabajarla para Sol de Nit, pasa a **Concepto**. Después realizamos las **Pruebas** necesarias. Si cumple los criterios, queda como **Producto aprobado** (validación completa) y finalmente se incorpora al **Catálogo**.
+
+### Reglas que no se deben confundir
+
+- Una **Idea** no es todavía una propuesta comprometida.
+- Un **Concepto** es una idea seleccionada para desarrollar; no significa que ya esté probada.
+- Las **Pruebas** son el trabajo experimental del concepto, no una biblioteca de ideas diferente.
+- **Producto aprobado** es el resultado de la validación (`VALIDACION`); **Catálogo** es su incorporación formal. El estado técnico `PRODUCTO` identifica el desarrollo cuya entrada de catálogo ya se ha creado.
+- El flujo describe el ciclo de vida del producto. La planificación semanal de Sugerencias es una capa transversal y no una etapa adicional.
+
+## Sugerencias: planificación transversal
+
+Sugerencias organiza qué propuestas queremos valorar o priorizar en una semana. No crea por sí misma un concepto, no inicia pruebas y no cambia el estado de desarrollo de un producto.
+
+**Criterio funcional recomendado:** el buscador de Sugerencias debe poder localizar elementos de toda la biblioteca del ciclo de vida:
+- Ideas todavía no desarrolladas.
+- Conceptos y desarrollos en curso, identificando su estado.
+- Desarrollos en `VALIDACION` (producto aprobado) y productos ya incorporados al Catálogo.
+
+Cada resultado debe mostrar claramente su origen y fase. Si un desarrollo aprobado ya tiene su ficha de Catálogo, se debe mostrar una sola entrada canónica para evitar duplicados.
+
+**Limitación técnica actual:** la tabla `public.sugerencias_semanales` solo conserva `idea_id`; la interfaz actual únicamente carga la biblioteca `ideas`. Para enlazar también conceptos/desarrollos y productos del catálogo será necesario ampliar el modelo para guardar el tipo y el identificador de origen. No se debe resolver copiando el título sin conservar la relación con el registro original.
+
+Esta ampliación requiere una migración SQL y cambios de interfaz. No se ha aplicado ningún cambio en Supabase.
+
+---
+
 ## 0. Glosario rápido
 
 | Término | Qué es |

@@ -1,6 +1,6 @@
 import { ArrowLeft, LogOut01 } from "@untitledui/icons";
 import { useLocation, useNavigate } from "react-router";
-import { SECTION_TITLES } from "@/features/layout/nav-config";
+import { PAGE_DESCRIPTIONS, SECTION_TITLES } from "@/features/layout/nav-config";
 import { useActiveNav } from "@/features/layout/use-active-nav";
 import { GlobalSearch } from "@/features/search/global-search";
 import { useAuth } from "@/lib/auth";
@@ -20,6 +20,7 @@ export const AppTopbar = ({ onOpenSearch }: AppTopbarProps) => {
 
     const title = activeLeaf?.label ?? SECTION_TITLES[location.pathname] ?? "Sol de Nit";
     const sectionBase = activeLeaf?.href ?? location.pathname;
+    const description = PAGE_DESCRIPTIONS[sectionBase] ?? PAGE_DESCRIPTIONS[location.pathname] ?? "";
     const hasDetail = location.pathname !== sectionBase && location.pathname !== "/";
 
     const goBack = () => {
@@ -28,8 +29,11 @@ export const AppTopbar = ({ onOpenSearch }: AppTopbarProps) => {
     };
 
     return (
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-secondary bg-primary px-4">
-            <h1 className="text-base font-semibold text-primary truncate">{title}</h1>
+        <header className="sticky top-0 z-30 flex min-h-14 items-center gap-3 border-b border-secondary bg-primary px-4 py-2">
+            <div className="min-w-0">
+                <h1 className="text-base font-semibold text-primary truncate">{title}</h1>
+                {description && <p className="text-xs text-tertiary leading-snug">{description}</p>}
+            </div>
 
             {hasDetail && (
                 <button
