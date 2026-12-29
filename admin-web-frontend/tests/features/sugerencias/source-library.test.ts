@@ -4,8 +4,8 @@ import { buildSuggestionLibrary } from "@/features/sugerencias/source-library";
 describe("buildSuggestionLibrary", () => {
     const ideas = [{ id: "i1", titulo: "Idea de carpaccio", descripcion: null, categorias: ["Entrantes"] }];
     const agendas = [
-        { id: "a1", titulo: "Carpaccio de calabacín", estado_desarrollo: "CONCEPTO", objetivo: "Desarrollar el plato" },
-        { id: "a2", titulo: "Pizza de temporada", estado_desarrollo: "VALIDACION", objetivo: null },
+        { id: "a1", titulo: "Carpaccio de calabacín", estado_desarrollo: "CONCEPTO", objetivo: "Desarrollar el plato", etiquetas: ["Entrantes"] },
+        { id: "a2", titulo: "Pizza de temporada", estado_desarrollo: "VALIDACION", objetivo: null, etiquetas: null },
     ];
     const catalogos = [{ id: "c1", titulo: "Carpaccio de Calabacín", categorias: ["Entrantes"], ingredientes: "Calabacín, aceite" }];
 
