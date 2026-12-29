@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import { buildSuggestionLibrary, type LibrarySource, type SourceKind } from "./source-library";
 
-type Idea = { id: string; titulo: string; descripcion: string | null; categorias: string[] | null };
 type Suggestion = {
     id: string;
     semana_inicio: string;
     semana_fin: string;
     categoria: string;
     idea_id: string | null;
+    agenda_id: string | null;
+    catalogo_id: string | null;
     titulo: string;
     descripcion: string | null;
     observaciones: string | null;
@@ -32,37 +34,55 @@ function localDate(date: Date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
     const d = String(date.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
+    return y + "-" + m + "-" + d;
 }
 function mondayOf(value: string) {
-    const date = new Date(`${value}T12:00:00`);
+    const date = new Date(value + "T12:00:00");
     const day = (date.getDay() + 6) % 7;
     date.setDate(date.getDate() - day);
     return localDate(date);
 }
 function addDays(value: string, days: number) {
-    const date = new Date(`${value}T12:00:00`);
+    const date = new Date(value + "T12:00:00");
     date.setDate(date.getDate() + days);
     return localDate(date);
 }
 function formatDate(value: string) {
     return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" })
-        .format(new Date(`${value}T12:00:00`));
+        .format(new Date(value + "T12:00:00"));
+}
+function suggestionSource(item: Suggestion) {
+    if (item.catalogo_id) return "Catálogo";
+    if (item.agenda_id) return "Concepto / desarrollo";
+    if (item.idea_id) return "Idea";
+    return "Propuesta propia";
+}
+function sourceId(item: Suggestion): string {
+    if (item.catalogo_id) return "catalogo:" + item.catalogo_id;
+    if (item.agenda_id) return "agenda:" + item.agenda_id;
+    if (item.idea_id) return "idea:" + item.idea_id;
+    return "";
+}
+function sourceKindFromKey(value: string): SourceKind | null {
+    if (value.startsWith("idea:")) return "idea";
+    if (value.startsWith("agenda:")) return "agenda";
+    if (value.startsWith("catalogo:")) return "catalogo";
+    return null;
 }
 
 export const SugerenciasPage = () => {
     const supabase = getSupabase();
     const [week, setWeek] = useState(() => mondayOf(localDate(new Date())));
     const [items, setItems] = useState<Suggestion[]>([]);
-    const [ideas, setIdeas] = useState<Idea[]>([]);
+    const [library, setLibrary] = useState<LibrarySource[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [showForm, setShowForm] = useState(false);
-    const [source, setSource] = useState<"new" | "library">("new");
+    const [sourceMode, setSourceMode] = useState<"new" | "library">("new");
     const [editing, setEditing] = useState<string | null>(null);
     const [librarySearch, setLibrarySearch] = useState("");
-    const [selectedIdea, setSelectedIdea] = useState("");
+    const [selectedSourceKey, setSelectedSourceKey] = useState("");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [category, setCategory] = useState("");
@@ -74,11 +94,14 @@ export const SugerenciasPage = () => {
         for (const item of items) map.set(item.categoria, [...(map.get(item.categoria) ?? []), item]);
         return [...map.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
     }, [items]);
-    const filteredIdeas = useMemo(() => {
+    const filteredLibrary = useMemo(() => {
         const term = librarySearch.trim().toLocaleLowerCase("es");
-        return ideas.filter(idea => !term || idea.titulo.toLocaleLowerCase("es").includes(term)
-            || (idea.descripcion ?? "").toLocaleLowerCase("es").includes(term));
-    }, [ideas, librarySearch]);
+        return library.filter(source => !term
+            || source.titulo.toLocaleLowerCase("es").includes(term)
+            || (source.descripcion ?? "").toLocaleLowerCase("es").includes(term)
+            || source.etapa.toLocaleLowerCase("es").includes(term));
+    }, [library, librarySearch]);
+    const selectedSource = library.find(source => source.key === selectedSourceKey);
 
     const load = async () => {
         if (!supabase) {
@@ -88,13 +111,27 @@ export const SugerenciasPage = () => {
         }
         setLoading(true);
         setError("");
-        const [suggestionsResult, ideasResult] = await Promise.all([
+        const [suggestionsResult, ideasResult, agendasResult, catalogosResult, agendaCatalogoResult] = await Promise.all([
             supabase.from("sugerencias_semanales").select("*").eq("semana_inicio", week).order("created_at", { ascending: true }),
-            supabase.from("ideas").select("id,titulo,descripcion,categorias").order("titulo", { ascending: true }).limit(500),
+            supabase.from("ideas").select("id,titulo,descripcion,categorias").order("titulo", { ascending: true }).limit(1000),
+            supabase.from("agendas").select("id,titulo,estado_desarrollo,objetivo").order("titulo", { ascending: true }).limit(1000),
+            supabase.from("catalogos").select("id,titulo,categorias,ingredientes").order("titulo", { ascending: true }).limit(1000),
+            supabase.from("agenda_catalogo").select("agenda_id,catalogo_id"),
         ]);
+        const libraryError = ideasResult.error || agendasResult.error || catalogosResult.error || agendaCatalogoResult.error;
         if (suggestionsResult.error) setError(suggestionsResult.error.message);
         else setItems((suggestionsResult.data ?? []) as Suggestion[]);
-        if (!ideasResult.error) setIdeas((ideasResult.data ?? []) as Idea[]);
+        if (libraryError) {
+            setLibrary([]);
+            setError("No se pudo cargar toda la biblioteca del ciclo de producto: " + libraryError.message);
+        } else {
+            setLibrary(buildSuggestionLibrary(
+                ideasResult.data ?? [],
+                agendasResult.data ?? [],
+                catalogosResult.data ?? [],
+                agendaCatalogoResult.data ?? [],
+            ));
+        }
         setLoading(false);
     };
 
@@ -103,27 +140,24 @@ export const SugerenciasPage = () => {
     const resetForm = () => {
         setShowForm(false);
         setEditing(null);
-        setSource("new");
-        setSelectedIdea("");
+        setSourceMode("new");
+        setSelectedSourceKey("");
         setTitle("");
         setDescription("");
         setCategory("");
         setNotes("");
         setLibrarySearch("");
     };
-
     const startCreate = () => {
         resetForm();
         setShowForm(true);
     };
-
-    const chooseIdea = (idea: Idea) => {
-        setSelectedIdea(idea.id);
-        setTitle(idea.titulo);
-        setDescription(idea.descripcion ?? "");
-        setCategory(idea.categorias?.[0] ?? "");
+    const chooseSource = (source: LibrarySource) => {
+        setSelectedSourceKey(source.key);
+        setTitle(source.titulo);
+        setDescription(source.descripcion ?? "");
+        setCategory(source.categorias?.[0] ?? "");
     };
-
     const save = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!supabase) return;
@@ -133,12 +167,20 @@ export const SugerenciasPage = () => {
             setError("El título y la categoría son obligatorios.");
             return;
         }
+        const selectedKind = sourceMode === "library" ? sourceKindFromKey(selectedSourceKey) : null;
+        if (sourceMode === "library" && (!selectedKind || !selectedSourceKey)) {
+            setError("Selecciona un elemento de la biblioteca o cambia a propuesta propia.");
+            return;
+        }
         setError("");
+        const selectedId = selectedSourceKey.split(":").slice(1).join(":") || null;
         const payload = {
             semana_inicio: week,
             semana_fin: weekEnd,
             categoria: cleanCategory,
-            idea_id: source === "library" ? selectedIdea || null : null,
+            idea_id: selectedKind === "idea" ? selectedId : null,
+            agenda_id: selectedKind === "agenda" ? selectedId : null,
+            catalogo_id: selectedKind === "catalogo" ? selectedId : null,
             titulo: cleanTitle,
             descripcion: description.trim() || null,
             observaciones: notes.trim() || null,
@@ -155,18 +197,16 @@ export const SugerenciasPage = () => {
         resetForm();
         await load();
     };
-
     const edit = (item: Suggestion) => {
         setEditing(item.id);
-        setSource(item.idea_id ? "library" : "new");
-        setSelectedIdea(item.idea_id ?? "");
+        setSourceMode(sourceId(item) ? "library" : "new");
+        setSelectedSourceKey(sourceId(item));
         setTitle(item.titulo);
         setDescription(item.descripcion ?? "");
         setCategory(item.categoria);
         setNotes(item.observaciones ?? "");
         setShowForm(true);
     };
-
     const updateStatus = async (item: Suggestion, status: Suggestion["estado"]) => {
         if (!supabase) return;
         const { error: updateError } = await supabase.from("sugerencias_semanales")
@@ -174,9 +214,8 @@ export const SugerenciasPage = () => {
         if (updateError) setError(updateError.message);
         else { setNotice("Estado actualizado."); await load(); }
     };
-
     const remove = async (item: Suggestion) => {
-        if (!supabase || !window.confirm(`¿Quieres eliminar «${item.titulo}» de esta semana? La idea original no se eliminará.`)) return;
+        if (!supabase || !window.confirm("¿Quieres eliminar «" + item.titulo + "» de esta semana? El elemento original no se eliminará.")) return;
         const { error: deleteError } = await supabase.from("sugerencias_semanales").delete().eq("id", item.id);
         if (deleteError) setError(deleteError.message);
         else { setNotice("Sugerencia eliminada."); await load(); }
@@ -188,7 +227,7 @@ export const SugerenciasPage = () => {
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">Planificació gastronòmica</p>
                     <h2 className="mt-1 text-2xl font-semibold text-primary">Sugerencias</h2>
-                    <p className="mt-1 max-w-2xl text-sm text-tertiary">Planificación semanal para priorizar Ideas, Conceptos y productos aprobados del Catálogo. La sugerencia no modifica por sí misma el estado del elemento de origen.</p>
+                    <p className="mt-1 max-w-2xl text-sm text-tertiary">Planificación transversal: busca Ideas, Conceptos, desarrollos en pruebas, productos aprobados y productos del Catálogo. Añadir una sugerencia nunca cambia el estado del elemento original.</p>
                 </div>
                 <button onClick={startCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-solid px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
                     <span aria-hidden>＋</span> Añadir sugerencia
@@ -216,41 +255,45 @@ export const SugerenciasPage = () => {
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h3 className="font-semibold text-primary">{editing ? "Editar sugerencia" : "Nueva sugerencia"}</h3>
-                            <p className="text-sm text-tertiary">Puedes escribir una propuesta o recuperar una idea de la biblioteca.</p>
+                            <p className="text-sm text-tertiary">Puedes escribir una propuesta o buscar en toda la biblioteca del ciclo de producto.</p>
                         </div>
                         <button onClick={resetForm} className="rounded-md px-2 py-1 text-sm text-tertiary hover:bg-secondary">Cerrar ×</button>
                     </div>
                     {!editing && (
                         <div className="mb-4 inline-flex rounded-lg bg-secondary p-1">
-                            <button type="button" onClick={() => { setSource("new"); setSelectedIdea(""); setTitle(""); setDescription(""); }} className={`rounded-md px-3 py-1.5 text-sm ${source === "new" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary"}`}>Crear nueva</button>
-                            <button type="button" onClick={() => setSource("library")} className={`rounded-md px-3 py-1.5 text-sm ${source === "library" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary"}`}>De la biblioteca</button>
+                            <button type="button" onClick={() => { setSourceMode("new"); setSelectedSourceKey(""); setTitle(""); setDescription(""); }} className={"rounded-md px-3 py-1.5 text-sm " + (sourceMode === "new" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary")}>Propuesta propia</button>
+                            <button type="button" onClick={() => setSourceMode("library")} className={"rounded-md px-3 py-1.5 text-sm " + (sourceMode === "library" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary")}>Buscar en biblioteca</button>
                         </div>
                     )}
-                    {source === "library" && (
+                    {sourceMode === "library" && (
                         <div className="mb-4 space-y-2">
-                            <input value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Buscar una idea..." className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-sm text-primary" />
-                            <div className="max-h-44 overflow-y-auto rounded-lg border border-secondary">
-                                {filteredIdeas.length === 0 ? <p className="p-3 text-sm text-tertiary">No se han encontrado ideas.</p> : filteredIdeas.map(idea => (
-                                    <button key={idea.id} type="button" onClick={() => chooseIdea(idea)} className={`block w-full border-b border-secondary px-3 py-2 text-left last:border-0 hover:bg-secondary ${selectedIdea === idea.id ? "bg-brand-secondary" : ""}`}>
-                                        <span className="block text-sm font-medium text-primary">{idea.titulo}</span>
-                                        <span className="block truncate text-xs text-tertiary">{idea.descripcion || idea.categorias?.join(" · ") || "Sin descripción"}</span>
+                            <input value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Buscar por nombre, descripción o etapa..." className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-sm text-primary" />
+                            <div className="max-h-64 overflow-y-auto rounded-lg border border-secondary">
+                                {filteredLibrary.length === 0 ? <p className="p-3 text-sm text-tertiary">{library.length === 0 ? "La biblioteca no está disponible o está vacía." : "No se han encontrado resultados."}</p> : filteredLibrary.map(source => (
+                                    <button key={source.key} type="button" onClick={() => chooseSource(source)} className={"block w-full border-b border-secondary px-3 py-2 text-left last:border-0 hover:bg-secondary " + (selectedSourceKey === source.key ? "bg-brand-secondary" : "")}>
+                                        <span className="flex flex-wrap items-center gap-2">
+                                            <span className="text-sm font-medium text-primary">{source.titulo}</span>
+                                            <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary">{source.etapa}</span>
+                                        </span>
+                                        <span className="block truncate text-xs text-tertiary">{source.descripcion || source.categorias?.join(" · ") || "Sin descripción"}</span>
                                     </button>
                                 ))}
                             </div>
+                            {selectedSource && <p className="text-xs text-success-primary">Origen seleccionado: {selectedSource.etapa} · {selectedSource.titulo}</p>}
                         </div>
                     )}
                     <form onSubmit={save} className="grid gap-3 md:grid-cols-2">
                         <label className="space-y-1 text-sm text-secondary md:col-span-2">Título
                             <input required value={title} onChange={event => setTitle(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Nombre de la propuesta" />
                         </label>
-                        <label className="space-y-1 text-sm text-secondary">Categoria
-                            <input required list="sugerencias-categories" value={category} onChange={event => setCategory(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Pizzes, entrants, vins..." />
-                            <datalist id="sugerencias-categories">{[...new Set(ideas.flatMap(idea => idea.categorias ?? []))].map(value => <option key={value} value={value} />)}</datalist>
+                        <label className="space-y-1 text-sm text-secondary">Categoría
+                            <input required list="sugerencias-categories" value={category} onChange={event => setCategory(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Pizzas, entrantes, postres..." />
+                            <datalist id="sugerencias-categories">{[...new Set(library.flatMap(source => source.categorias ?? []))].map(value => <option key={value} value={value} />)}</datalist>
                         </label>
                         <label className="space-y-1 text-sm text-secondary">Descripción
                             <input value={description} onChange={event => setDescription(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Descripción breve" />
                         </label>
-                        <label className="space-y-1 text-sm text-secondary md:col-span-2">Observacions
+                        <label className="space-y-1 text-sm text-secondary md:col-span-2">Observaciones
                             <textarea rows={2} value={notes} onChange={event => setNotes(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Coste, temporada, pruebas pendientes..." />
                         </label>
                         <div className="flex justify-end gap-2 md:col-span-2">
@@ -265,7 +308,7 @@ export const SugerenciasPage = () => {
                 : grouped.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-secondary px-6 py-14 text-center">
                         <p className="text-base font-semibold text-primary">Todavía no hay sugerencias para esta semana</p>
-                        <p className="mt-1 text-sm text-tertiary">Añade una idea nueva o recupera una de la biblioteca.</p>
+                        <p className="mt-1 text-sm text-tertiary">Añade una propuesta propia o recupera un elemento de cualquier etapa del ciclo de producto.</p>
                         <button onClick={startCreate} className="mt-4 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white">Añadir la primera sugerencia</button>
                     </div>
                 ) : (
@@ -286,14 +329,14 @@ export const SugerenciasPage = () => {
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <h4 className="font-semibold text-primary">{item.titulo}</h4>
-                                                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[item.estado]}`}>{STATUS[item.estado]}</span>
-                                                    {item.idea_id && <span className="text-xs text-tertiary">Biblioteca</span>}
+                                                    <span className={"rounded-full px-2 py-0.5 text-xs font-medium " + STATUS_STYLE[item.estado]}>{STATUS[item.estado]}</span>
+                                                    <span className="text-xs text-tertiary">{suggestionSource(item)}</span>
                                                 </div>
                                                 {item.descripcion && <p className="mt-1 text-sm text-secondary">{item.descripcion}</p>}
                                                 {item.observaciones && <p className="mt-2 whitespace-pre-wrap text-xs text-tertiary">{item.observaciones}</p>}
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <select aria-label={`Estado de ${item.titulo}`} value={item.estado} onChange={event => void updateStatus(item, event.target.value as Suggestion["estado"])} className="rounded-lg border border-secondary bg-primary px-2 py-1.5 text-xs text-secondary">
+                                                <select aria-label={"Estado de " + item.titulo} value={item.estado} onChange={event => void updateStatus(item, event.target.value as Suggestion["estado"])} className="rounded-lg border border-secondary bg-primary px-2 py-1.5 text-xs text-secondary">
                                                     {Object.entries(STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                                                 </select>
                                                 <button onClick={() => edit(item)} className="rounded-lg border border-secondary px-3 py-1.5 text-xs text-secondary hover:bg-secondary">Editar</button>
