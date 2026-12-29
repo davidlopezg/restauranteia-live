@@ -188,7 +188,7 @@ export const SugerenciasPage = () => {
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">Planificació gastronòmica</p>
                     <h2 className="mt-1 text-2xl font-semibold text-primary">Sugerencias</h2>
-                    <p className="mt-1 max-w-2xl text-sm text-tertiary">Ideas para valorar y preparar las propuestas de cada semana.</p>
+                    <p className="mt-1 max-w-2xl text-sm text-tertiary">Planificación semanal para decidir qué merece atención y qué propuestas conviene impulsar. La sugerencia no modifica por sí misma el estado del elemento de origen.</p>
                 </div>
                 <button onClick={startCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-solid px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
                     <span aria-hidden>＋</span> Añadir sugerencia
