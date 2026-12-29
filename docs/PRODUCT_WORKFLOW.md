@@ -304,3 +304,14 @@ El panel deriva su contenido del estado real de los desarrollos:
 - Vajilla más usada
 
 (Por implementar en versiones futuras. Hoy se derivan de `agendas.timeline`.)
+
+
+---
+
+## Flujo resumido de referencia
+
+El ciclo principal se comunica en cuatro etapas: **Idea → Concepto → Pruebas → Catálogo**. En la app, Idea corresponde a la Biblioteca de Ideas; Concepto se gestiona como Agenda; Pruebas son las iteraciones vinculadas a esa Agenda; Catálogo contiene productos aprobados.
+
+Las **Sugerencias semanales** sirven para seleccionar y priorizar propuestas. No son una Agenda ni una prueba.
+
+La guía funcional para el usuario está en la página `/documentacion` y el resumen del ciclo permanece visible en todas las páginas autenticadas.

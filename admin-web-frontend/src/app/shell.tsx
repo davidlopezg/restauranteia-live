@@ -2,20 +2,15 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 import { AppSidebar, SidebarToggle } from "@/features/layout/app-sidebar";
 import { AppTopbar } from "@/features/layout/app-topbar";
+import { WorkflowRibbon } from "@/features/documentation/product-workflow-guide";
 import { useIsMobile } from "@/features/layout/use-responsive-sidebar";
 
-// Shell de la app: sidebar + topbar + outlet.
-//
-// En móvil (< md) el sidebar es un drawer: oculto por defecto, se abre con el
-// hamburger del topbar y se cierra con el backdrop o la X del sidebar.
-// En ≥ md el sidebar es siempre visible.
-
+// Shell de la app: navegación + recordatorio persistente del ciclo de producto + contenido.
 export const Shell = () => {
     const isMobile = useIsMobile();
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const openSearch = () => {
-        // Placeholder. El overlay Cmd+K real llega en Fase 6.
         window.alert("Búsqueda global: pendiente de Fase 6.");
     };
 
@@ -31,6 +26,7 @@ export const Shell = () => {
                     <SidebarToggle onClick={() => setSidebarOpen(true)} />
                 </div>
                 <AppTopbar onOpenSearch={openSearch} />
+                <WorkflowRibbon />
                 <main className="flex-1 overflow-y-auto p-4 md:p-6">
                     <Outlet />
                 </main>
