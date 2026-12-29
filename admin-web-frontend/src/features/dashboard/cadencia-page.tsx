@@ -50,6 +50,9 @@ export const CadenciaPage = () => {
             <header>
                 <h1 className="text-lg font-semibold text-primary">Dashboard Semanal</h1>
                 <p className="text-sm text-tertiary">
+                    Seguimiento de objetivos, actividad y resultados de la semana. No sustituye a Sugerencias ni al seguimiento de cada concepto.
+                </p>
+                <p className="mt-1 text-xs text-tertiary">
                     Semana {week.semana_inicio} → {week.semana_fin ?? "?"}
                 </p>
             </header>
