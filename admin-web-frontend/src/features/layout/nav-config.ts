@@ -36,6 +36,7 @@ export function isGroup(item: NavItem): item is NavGroup {
 export const NAV_ITEMS: NavItem[] = [
     { id: "dashboard", label: "Dashboard", href: "/cadencia" },
     { id: "ideas", label: "Ideas", href: "/ideas", countable: "ideas" },
+    { id: "sugerencias", label: "Sugerencias", href: "/sugerencias" },
     {
         id: "pruebas",
         label: "Pruebas",
@@ -96,6 +97,7 @@ export const SECTION_TITLES: Record<string, string> = {
     "/desarrollo": "Pipeline",
     "/pendientes": "Pendientes",
     "/ideas": "Ideas",
+    "/sugerencias": "Sugerencias",
     "/ideas-creativas": "Ideas creativas",
     "/ideas-cientificas": "Ideas científicas",
     "/agendas": "Pruebas",
