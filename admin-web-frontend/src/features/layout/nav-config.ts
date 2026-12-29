@@ -100,7 +100,7 @@ export const SECTION_TITLES: Record<string, string> = {
     "/sugerencias": "Sugerencias",
     "/ideas-creativas": "Ideas creativas",
     "/ideas-cientificas": "Ideas científicas",
-    "/agendas": "Pruebas",
+    "/agendas": "Conceptos",
     "/catalogos": "Catálogo",
     "/conservacion": "Conservación",
     "/evaluaciones": "Evaluaciones",
