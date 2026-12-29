@@ -11,7 +11,7 @@ export const PipelinePage = () => (
             <div>
                 <h1 className="text-lg font-semibold text-primary">Pipeline de desarrollo</h1>
                 <p className="text-sm text-tertiary">
-                    7 columnas, una por estado. Drag &amp; drop o selector por card.
+                    Seguimiento visual del ciclo de cada concepto: desde CONCEPTO y sus pruebas hasta la validación y su incorporación al Catálogo.
                 </p>
             </div>
             <button
