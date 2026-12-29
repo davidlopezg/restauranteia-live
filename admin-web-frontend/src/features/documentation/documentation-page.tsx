@@ -30,7 +30,7 @@ export const DocumentationPage = () => {
         <div className="space-y-4">
             <header>
                 <h1 className="text-lg font-semibold text-primary">Cómo funciona el sistema</h1>
-                <p className="text-sm text-tertiary">Documentación viva. Se actualiza cuando cambia el modelo o el flujo.</p>
+                <p className="text-sm text-tertiary">Referencia oficial del ciclo Idea → Concepto → Pruebas → Producto aprobado → Catálogo y de las funciones de cada página.</p>
             </header>
 
             {isLoading && <p className="text-sm text-tertiary">Cargando…</p>}
