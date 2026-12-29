@@ -39,9 +39,9 @@ export const NAV_ITEMS: NavItem[] = [
     { id: "sugerencias", label: "Sugerencias", href: "/sugerencias" },
     {
         id: "pruebas",
-        label: "Pruebas",
+        label: "Desarrollo",
         children: [
-            { id: "agendas", label: "Pruebas", href: "/agendas", countable: "agendas", nested: true },
+            { id: "agendas", label: "Conceptos", href: "/agendas", countable: "agendas", nested: true },
             { id: "pipeline", label: "Pipeline", href: "/desarrollo", nested: true },
             { id: "pendientes", label: "Pendientes", href: "/pendientes", countable: "pendientes", nested: true },
         ],
