@@ -5,6 +5,7 @@ describe("nav-config", () => {
     it("expone items raíz", () => {
         expect(NAV_ITEMS.length).toBeGreaterThan(0);
         expect(NAV_ITEMS.some(i => i.id === "ideas")).toBe(true);
+        expect(NAV_ITEMS.some(i => i.id === "sugerencias")).toBe(true);
         expect(NAV_ITEMS.some(i => i.id === "catalogo")).toBe(true);
     });
 
@@ -23,7 +24,7 @@ describe("nav-config", () => {
         }
         // Debe incluir todas las secciones de primer nivel que tienen href propio.
         const ids = leaves.map(l => l.id);
-        expect(ids).toEqual(expect.arrayContaining(["dashboard", "ideas", "catalogo"]));
+        expect(ids).toEqual(expect.arrayContaining(["dashboard", "ideas", "sugerencias", "catalogo"]));
         // Y las hijas de los grupos también.
         expect(ids).toEqual(expect.arrayContaining(["agendas", "pipeline", "pendientes"]));
     });
