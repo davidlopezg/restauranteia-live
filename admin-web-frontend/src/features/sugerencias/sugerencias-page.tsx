@@ -248,10 +248,10 @@ export const SugerenciasPage = () => {
                             <datalist id="sugerencias-categories">{[...new Set(ideas.flatMap(idea => idea.categorias ?? []))].map(value => <option key={value} value={value} />)}</datalist>
                         </label>
                         <label className="space-y-1 text-sm text-secondary">Descripción
-                            <input value={description} onChange={event => setDescription(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Descripciónn breve" />
+                            <input value={description} onChange={event => setDescription(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Descripción breve" />
                         </label>
                         <label className="space-y-1 text-sm text-secondary md:col-span-2">Observacions
-                            <textarea rows={2} value={notes} onChange={event => setNotes(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Cost, temporada, proves pendents..." />
+                            <textarea rows={2} value={notes} onChange={event => setNotes(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Coste, temporada, pruebas pendientes..." />
                         </label>
                         <div className="flex justify-end gap-2 md:col-span-2">
                             <button type="button" onClick={resetForm} className="rounded-lg border border-secondary px-4 py-2 text-sm text-secondary">Cancelar</button>
