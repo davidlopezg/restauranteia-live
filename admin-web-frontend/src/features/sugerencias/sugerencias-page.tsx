@@ -16,8 +16,8 @@ type Suggestion = {
 };
 
 const STATUS: Record<Suggestion["estado"], string> = {
-    pendiente: "Pendent",
-    en_valoracion: "En valoració",
+    pendiente: "Pendiente",
+    en_valoracion: "En valoración",
     seleccionada: "Seleccionada",
     descartada: "Descartada",
 };
@@ -46,7 +46,7 @@ function addDays(value: string, days: number) {
     return localDate(date);
 }
 function formatDate(value: string) {
-    return new Intl.DateTimeFormat("ca-ES", { day: "numeric", month: "short", year: "numeric" })
+    return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" })
         .format(new Date(`${value}T12:00:00`));
 }
 
@@ -72,17 +72,17 @@ export const SugerenciasPage = () => {
     const grouped = useMemo(() => {
         const map = new Map<string, Suggestion[]>();
         for (const item of items) map.set(item.categoria, [...(map.get(item.categoria) ?? []), item]);
-        return [...map.entries()].sort(([a], [b]) => a.localeCompare(b, "ca"));
+        return [...map.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
     }, [items]);
     const filteredIdeas = useMemo(() => {
-        const term = librarySearch.trim().toLocaleLowerCase("ca");
-        return ideas.filter(idea => !term || idea.titulo.toLocaleLowerCase("ca").includes(term)
-            || (idea.descripcion ?? "").toLocaleLowerCase("ca").includes(term));
+        const term = librarySearch.trim().toLocaleLowerCase("es");
+        return ideas.filter(idea => !term || idea.titulo.toLocaleLowerCase("es").includes(term)
+            || (idea.descripcion ?? "").toLocaleLowerCase("es").includes(term));
     }, [ideas, librarySearch]);
 
     const load = async () => {
         if (!supabase) {
-            setError("Supabase no està configurat en aquesta aplicació.");
+            setError("Supabase no está configurado en esta aplicación.");
             setLoading(false);
             return;
         }
@@ -130,7 +130,7 @@ export const SugerenciasPage = () => {
         const cleanTitle = title.trim();
         const cleanCategory = category.trim();
         if (!cleanTitle || !cleanCategory) {
-            setError("El títol i la categoria són obligatoris.");
+            setError("El título y la categoría son obligatorios.");
             return;
         }
         setError("");
@@ -151,7 +151,7 @@ export const SugerenciasPage = () => {
             setError(result.error.message);
             return;
         }
-        setNotice(editing ? "Suggeriment actualitzat." : "Suggeriment afegit.");
+        setNotice(editing ? "Sugerencia actualizada." : "Sugerencia añadida.");
         resetForm();
         await load();
     };
@@ -172,14 +172,14 @@ export const SugerenciasPage = () => {
         const { error: updateError } = await supabase.from("sugerencias_semanales")
             .update({ estado: status, updated_at: new Date().toISOString() }).eq("id", item.id);
         if (updateError) setError(updateError.message);
-        else { setNotice("Estat actualitzat."); await load(); }
+        else { setNotice("Estado actualizado."); await load(); }
     };
 
     const remove = async (item: Suggestion) => {
-        if (!supabase || !window.confirm(`Vols eliminar «${item.titulo}» d'aquesta setmana? La idea original no s'eliminarà.`)) return;
+        if (!supabase || !window.confirm(`¿Quieres eliminar «${item.titulo}» de esta semana? La idea original no se eliminará.`)) return;
         const { error: deleteError } = await supabase.from("sugerencias_semanales").delete().eq("id", item.id);
         if (deleteError) setError(deleteError.message);
-        else { setNotice("Suggeriment eliminat."); await load(); }
+        else { setNotice("Sugerencia eliminada."); await load(); }
     };
 
     return (
@@ -187,24 +187,24 @@ export const SugerenciasPage = () => {
             <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">Planificació gastronòmica</p>
-                    <h2 className="mt-1 text-2xl font-semibold text-primary">Suggeriments</h2>
-                    <p className="mt-1 max-w-2xl text-sm text-tertiary">Idees per valorar i preparar les propostes de cada setmana.</p>
+                    <h2 className="mt-1 text-2xl font-semibold text-primary">Sugerencias</h2>
+                    <p className="mt-1 max-w-2xl text-sm text-tertiary">Ideas para valorar y preparar las propuestas de cada semana.</p>
                 </div>
                 <button onClick={startCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-solid px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
-                    <span aria-hidden>＋</span> Afegir suggeriment
+                    <span aria-hidden>＋</span> Añadir sugerencia
                 </button>
             </section>
 
             <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-secondary bg-primary p-4">
                 <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-tertiary">Setmana seleccionada</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-tertiary">Semana seleccionada</p>
                     <p className="mt-1 text-base font-semibold text-primary">{formatDate(week)} — {formatDate(weekEnd)}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button aria-label="Setmana anterior" onClick={() => setWeek(addDays(week, -7))} className="rounded-lg border border-secondary px-3 py-2 text-sm text-secondary hover:bg-secondary">←</button>
-                    <input aria-label="Seleccionar setmana" type="date" value={week} onChange={event => setWeek(mondayOf(event.target.value))} className="rounded-lg border border-secondary bg-primary px-3 py-2 text-sm text-primary" />
-                    <button aria-label="Setmana següent" onClick={() => setWeek(addDays(week, 7))} className="rounded-lg border border-secondary px-3 py-2 text-sm text-secondary hover:bg-secondary">→</button>
-                    <button onClick={() => setWeek(mondayOf(localDate(new Date())))} className="rounded-lg px-3 py-2 text-sm font-medium text-brand-primary hover:bg-brand-secondary">Avui</button>
+                    <button aria-label="Semana anterior" onClick={() => setWeek(addDays(week, -7))} className="rounded-lg border border-secondary px-3 py-2 text-sm text-secondary hover:bg-secondary">←</button>
+                    <input aria-label="Seleccionar semana" type="date" value={week} onChange={event => setWeek(mondayOf(event.target.value))} className="rounded-lg border border-secondary bg-primary px-3 py-2 text-sm text-primary" />
+                    <button aria-label="Semana siguiente" onClick={() => setWeek(addDays(week, 7))} className="rounded-lg border border-secondary px-3 py-2 text-sm text-secondary hover:bg-secondary">→</button>
+                    <button onClick={() => setWeek(mondayOf(localDate(new Date())))} className="rounded-lg px-3 py-2 text-sm font-medium text-brand-primary hover:bg-brand-secondary">Hoy</button>
                 </div>
             </section>
 
@@ -215,64 +215,64 @@ export const SugerenciasPage = () => {
                 <section className="rounded-xl border border-brand-solid/30 bg-primary p-5 shadow-sm">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 className="font-semibold text-primary">{editing ? "Editar suggeriment" : "Nou suggeriment"}</h3>
-                            <p className="text-sm text-tertiary">Pots escriure una proposta o recuperar una idea de la biblioteca.</p>
+                            <h3 className="font-semibold text-primary">{editing ? "Editar sugerencia" : "Nueva sugerencia"}</h3>
+                            <p className="text-sm text-tertiary">Puedes escribir una propuesta o recuperar una idea de la biblioteca.</p>
                         </div>
-                        <button onClick={resetForm} className="rounded-md px-2 py-1 text-sm text-tertiary hover:bg-secondary">Tancar ×</button>
+                        <button onClick={resetForm} className="rounded-md px-2 py-1 text-sm text-tertiary hover:bg-secondary">Cerrar ×</button>
                     </div>
                     {!editing && (
                         <div className="mb-4 inline-flex rounded-lg bg-secondary p-1">
-                            <button type="button" onClick={() => { setSource("new"); setSelectedIdea(""); setTitle(""); setDescription(""); }} className={`rounded-md px-3 py-1.5 text-sm ${source === "new" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary"}`}>Crear nova</button>
+                            <button type="button" onClick={() => { setSource("new"); setSelectedIdea(""); setTitle(""); setDescription(""); }} className={`rounded-md px-3 py-1.5 text-sm ${source === "new" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary"}`}>Crear nueva</button>
                             <button type="button" onClick={() => setSource("library")} className={`rounded-md px-3 py-1.5 text-sm ${source === "library" ? "bg-primary font-semibold text-primary shadow-sm" : "text-secondary"}`}>De la biblioteca</button>
                         </div>
                     )}
                     {source === "library" && (
                         <div className="mb-4 space-y-2">
-                            <input value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Cercar una idea..." className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-sm text-primary" />
+                            <input value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Buscar una idea..." className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-sm text-primary" />
                             <div className="max-h-44 overflow-y-auto rounded-lg border border-secondary">
-                                {filteredIdeas.length === 0 ? <p className="p-3 text-sm text-tertiary">No s'han trobat idees.</p> : filteredIdeas.map(idea => (
+                                {filteredIdeas.length === 0 ? <p className="p-3 text-sm text-tertiary">No se han encontrado ideas.</p> : filteredIdeas.map(idea => (
                                     <button key={idea.id} type="button" onClick={() => chooseIdea(idea)} className={`block w-full border-b border-secondary px-3 py-2 text-left last:border-0 hover:bg-secondary ${selectedIdea === idea.id ? "bg-brand-secondary" : ""}`}>
                                         <span className="block text-sm font-medium text-primary">{idea.titulo}</span>
-                                        <span className="block truncate text-xs text-tertiary">{idea.descripcion || idea.categorias?.join(" · ") || "Sense descripció"}</span>
+                                        <span className="block truncate text-xs text-tertiary">{idea.descripcion || idea.categorias?.join(" · ") || "Sin descripción"}</span>
                                     </button>
                                 ))}
                             </div>
                         </div>
                     )}
                     <form onSubmit={save} className="grid gap-3 md:grid-cols-2">
-                        <label className="space-y-1 text-sm text-secondary md:col-span-2">Títol
-                            <input required value={title} onChange={event => setTitle(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Nom de la proposta" />
+                        <label className="space-y-1 text-sm text-secondary md:col-span-2">Título
+                            <input required value={title} onChange={event => setTitle(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Nombre de la propuesta" />
                         </label>
                         <label className="space-y-1 text-sm text-secondary">Categoria
                             <input required list="sugerencias-categories" value={category} onChange={event => setCategory(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Pizzes, entrants, vins..." />
                             <datalist id="sugerencias-categories">{[...new Set(ideas.flatMap(idea => idea.categorias ?? []))].map(value => <option key={value} value={value} />)}</datalist>
                         </label>
-                        <label className="space-y-1 text-sm text-secondary">Descripció
-                            <input value={description} onChange={event => setDescription(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Descripció breu" />
+                        <label className="space-y-1 text-sm text-secondary">Descripción
+                            <input value={description} onChange={event => setDescription(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Descripción breve" />
                         </label>
                         <label className="space-y-1 text-sm text-secondary md:col-span-2">Observacions
-                            <textarea rows={2} value={notes} onChange={event => setNotes(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Cost, temporada, proves pendents..." />
+                            <textarea rows={2} value={notes} onChange={event => setNotes(event.target.value)} className="w-full rounded-lg border border-secondary bg-primary px-3 py-2 text-primary" placeholder="Coste, temporada, pruebas pendientes..." />
                         </label>
                         <div className="flex justify-end gap-2 md:col-span-2">
-                            <button type="button" onClick={resetForm} className="rounded-lg border border-secondary px-4 py-2 text-sm text-secondary">Cancel·lar</button>
-                            <button type="submit" className="rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white">{editing ? "Desar canvis" : "Afegir a la setmana"}</button>
+                            <button type="button" onClick={resetForm} className="rounded-lg border border-secondary px-4 py-2 text-sm text-secondary">Cancelar</button>
+                            <button type="submit" className="rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white">{editing ? "Guardar cambios" : "Añadir a la semana"}</button>
                         </div>
                     </form>
                 </section>
             )}
 
-            {loading ? <div className="rounded-xl border border-secondary p-10 text-center text-sm text-tertiary">Carregant suggeriments…</div>
+            {loading ? <div className="rounded-xl border border-secondary p-10 text-center text-sm text-tertiary">Cargando sugerencias…</div>
                 : grouped.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-secondary px-6 py-14 text-center">
-                        <p className="text-base font-semibold text-primary">Encara no hi ha suggeriments per aquesta setmana</p>
-                        <p className="mt-1 text-sm text-tertiary">Afegeix una idea nova o recupera'n una de la biblioteca.</p>
-                        <button onClick={startCreate} className="mt-4 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white">Afegir el primer suggeriment</button>
+                        <p className="text-base font-semibold text-primary">Todavía no hay sugerencias para esta semana</p>
+                        <p className="mt-1 text-sm text-tertiary">Añade una idea nueva o recupera una de la biblioteca.</p>
+                        <button onClick={startCreate} className="mt-4 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white">Añadir la primera sugerencia</button>
                     </div>
                 ) : (
                     <div className="space-y-5">
                         <div className="flex items-center justify-between text-sm text-tertiary">
-                            <span>{items.length} suggeriment{items.length === 1 ? "" : "s"}</span>
-                            <span>{grouped.length} categories</span>
+                            <span>{items.length} sugerencia{items.length === 1 ? "" : "s"}</span>
+                            <span>{grouped.length} categorías</span>
                         </div>
                         {grouped.map(([name, suggestions]) => (
                             <section key={name} className="overflow-hidden rounded-xl border border-secondary bg-primary">
@@ -293,7 +293,7 @@ export const SugerenciasPage = () => {
                                                 {item.observaciones && <p className="mt-2 whitespace-pre-wrap text-xs text-tertiary">{item.observaciones}</p>}
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <select aria-label={`Estat de ${item.titulo}`} value={item.estado} onChange={event => void updateStatus(item, event.target.value as Suggestion["estado"])} className="rounded-lg border border-secondary bg-primary px-2 py-1.5 text-xs text-secondary">
+                                                <select aria-label={`Estado de ${item.titulo}`} value={item.estado} onChange={event => void updateStatus(item, event.target.value as Suggestion["estado"])} className="rounded-lg border border-secondary bg-primary px-2 py-1.5 text-xs text-secondary">
                                                     {Object.entries(STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                                                 </select>
                                                 <button onClick={() => edit(item)} className="rounded-lg border border-secondary px-3 py-1.5 text-xs text-secondary hover:bg-secondary">Editar</button>
