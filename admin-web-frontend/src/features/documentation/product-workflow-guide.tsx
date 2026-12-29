@@ -1,45 +1,4 @@
-import { NavLink, useLocation } from "react-router";
-
-const STEPS = [
-    { number: "01", title: "Idea", detail: "Inspiración", href: "/ideas", paths: ["/ideas", "/ideas-creativas", "/ideas-cientificas"] },
-    { number: "02", title: "Concepto", detail: "Propuesta concreta", href: "/agendas", paths: ["/agendas"] },
-    { number: "03", title: "Pruebas", detail: "Experimentar y validar", href: "/desarrollo", paths: ["/desarrollo", "/evaluaciones"] },
-    { number: "04", title: "Producto aprobado", detail: "Validación final", href: "/agendas", paths: [] },
-    { number: "05", title: "Catálogo", detail: "Producto incorporado", href: "/catalogos", paths: ["/catalogos", "/emplatado", "/vajilla"] },
-] as const;
-
-/** Recordatorio compacto del ciclo de vida, visible desde todas las páginas autenticadas. */
-export const WorkflowRibbon = () => {
-    const { pathname } = useLocation();
-    const active = STEPS.findIndex(step => step.paths.some(path => pathname === path || pathname.startsWith(path + "/")));
-
-    return (
-        <nav aria-label="Proceso de desarrollo de productos" className="border-b border-secondary bg-secondary/30 px-4 py-2 md:px-6">
-            <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto">
-                <span className="mr-1 hidden shrink-0 text-[10px] font-semibold uppercase tracking-wider text-tertiary lg:inline">Ciclo de producto</span>
-                {STEPS.map((step, index) => (
-                    <div key={step.number} className="flex shrink-0 items-center gap-2">
-                        {index > 0 && <span aria-hidden className="text-tertiary">→</span>}
-                        <NavLink
-                            to={step.href}
-                            aria-current={active === index ? "step" : undefined}
-                            className={({ isActive }) =>
-                                `inline-flex items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-primary ${active === index || (step.paths.length > 0 && isActive) ? "bg-primary text-primary shadow-xs" : "text-tertiary"}`
-                            }
-                        >
-                            <span className={`text-[10px] font-semibold ${active === index ? "text-brand-primary" : "text-tertiary"}`}>{step.number}</span>
-                            <span className="text-xs font-semibold">{step.title}</span>
-                            <span className="hidden text-[11px] text-tertiary sm:inline">{step.detail}</span>
-                        </NavLink>
-                    </div>
-                ))}
-                <NavLink to="/documentacion" className="ml-auto shrink-0 rounded-md px-2 py-1 text-xs font-medium text-brand-primary hover:bg-primary">
-                    Cómo funciona
-                </NavLink>
-            </div>
-        </nav>
-    );
-};
+import { NavLink } from "react-router";
 
 const stages = [
     {
