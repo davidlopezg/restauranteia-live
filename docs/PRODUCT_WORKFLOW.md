@@ -1,130 +1,357 @@
-# Flujo de desarrollo gastronómico
+# PRODUCT_WORKFLOW — Flujo de desarrollo de productos
 
-> Documento de referencia del ciclo de vida de los productos de Sol de Nit.
-> La documentación y las descripciones visibles de las páginas deben mantenerse alineadas con este flujo.
+> Documento vivo. Describe el ciclo de vida operativo que la app soporta.
+> Cualquier cambio en el flujo debe actualizar este archivo.
 
-## Flujo principal
+---
+
+## 0. Glosario rápido
+
+| Término | Qué es |
+|---|---|
+| **Idea** | Inspiración o referencia encontrada en cualquier fuente. Vive en `ideas`. |
+| **Concepto** | Propuesta concreta que queremos desarrollar. En el modelo actual se registra como Agenda y vive en `agendas`. |
+| **Producto aprobado** | Concepto que ha superado las pruebas y la validación final (`VALIDACION`), listo para incorporarse al Catálogo. |
+| **Producto de Catálogo** | Producto aprobado e incorporado a la oferta. Vive en `catalogos`. |
+| **Prueba** | Una iteración concreta del concepto. #1, #2, #3… cada una con su receta + resultado. Vive en `development_tests`. |
+| **Ficha de prueba** | Texto técnico generado por IA para esa iteración (ingredientes, pasos, tiempos, temperaturas). Vive en `development_tests.ficha_generada`. |
+| **Comentario** | Nota libre cronológica de la prueba (ej: "David dice subir sal", "el horno tardó más de lo esperado"). Vive en `test_comments`. |
+| **Feedback de mesa** | Datos estructurados por mesa servida (valoración 1-5, criterio, observación). Vive en `test_feedback`. |
+| **Evaluación de mínimos** | Checklist de 5 puntos para saber si la receta es apta para servicio. Vive en `development_tests.evaluacion`. |
+| **Imagen de prueba** | Foto/documento adjunto a la prueba (plato emplatado, mise en place, gráfica de feedback). Vive en `test_images`. |
+
+⚠️ **"Ficha" se usa para dos cosas distintas:**
+- **Ficha técnica del producto** (en `ideas.receta_estructurada` / `catalogos.receta_estructurada`): la receta definitiva.
+- **Ficha de prueba** (en `development_tests.ficha_generada`): la receta técnica de ESA iteración concreta.
+
+En la UI, la primera se llama "Ficha técnica" y la segunda "Ficha de prueba" para distinguirlas.
+
+## Definición funcional del ciclo de vida
 
 **Idea → Concepto → Pruebas → Producto aprobado → Catálogo**
 
-Este orden representa el proceso de desarrollo. Cada etapa tiene una función distinta y no debe utilizarse como sinónimo de otra.
+- **Idea:** inspiración guardada en la biblioteca. Puede proceder de Internet, Instagram, otro restaurante, un libro o una experiencia. Todavía no es una propuesta desarrollada para Sol de Nit.
+- **Concepto:** idea aterrizada en una propuesta concreta para Sol de Nit. Se define qué queremos conseguir. Técnicamente se guarda en la entidad `agendas`, pero en la interfaz debe llamarse **Concepto**. Puede relacionarse con una o varias ideas mediante `idea_agenda`, o nacer sin una idea previa.
+- **Pruebas:** experimentación de ese concepto. Cada prueba es una iteración independiente en `development_tests`, vinculada al concepto. Se conservan receta, cambios, resultado y feedback; una prueba no es un concepto nuevo.
+- **Producto aprobado:** decisión tomada cuando las pruebas y la validación final confirman que el producto está listo. En los estados actuales, `VALIDACION` representa esta revisión final.
+- **Catálogo:** alta del producto aprobado en `catalogos`. Desde ese momento es un producto incorporado a la oferta, no una idea pendiente ni un concepto en experimentación.
 
-### 1. Idea — inspiración
+**Ejemplo:** una fotografía de una pizza de higos, prosciutto y queso azul se guarda como Idea; al decidir adaptarla a Sol de Nit se crea un Concepto; se realizan las Pruebas; al superar la validación se considera Producto aprobado; finalmente se incorpora al Catálogo.
 
-Una idea es una referencia o inspiración que encontramos en cualquier fuente: Internet, Instagram, otro restaurante, un libro, una conversación o una experiencia.
+**Distinción importante:** aprobar un producto y darlo de alta en Catálogo son decisiones consecutivas, pero distintas. El estado `VALIDACION` representa la aprobación previa; `PRODUCTO` indica que la entrada de Catálogo ya se ha creado.
 
-- Se guarda en la biblioteca de Ideas.
-- Puede contener texto, imágenes, enlaces, referencias y notas.
-- Todavía no es una propuesta desarrollada para Sol de Nit.
-- Una idea puede originar uno o varios conceptos, o no desarrollarse nunca.
+---
 
-**Ejemplo:** encontrar una pizza de higos, prosciutto y queso azul en una publicación.
+## 1. Visión general
 
-### 2. Concepto — propuesta que queremos desarrollar
+```
+IDEA
+  ↓ (origen conceptual)
+CONCEPTO
+  ↓ (primera prueba)
+PRUEBA 1
+  ↓ (evaluada en mesa)
+EVALUACIÓN 1
+  ↓ (analizada)
+MODIFICACIÓN
+  ↓ (receta ajustada)
+PRUEBA 2
+  ↓ (validada)
+VALIDACIÓN
+  ↓ (aprobada como producto)
+PRODUCTO
+  ↓ (con receta definitiva)
+EMPLATADO (IA)
+  ↓ (propuesta elegida)
+VAJILLA (IA)
+```
 
-Un concepto es una idea aterrizada y convertida en una propuesta concreta para Sol de Nit. Aquí definimos qué queremos conseguir y qué producto queremos explorar.
+---
 
-- En el modelo actual de la aplicación, el concepto se registra como una **Agenda** (tabla agendas).
-- Puede estar relacionado con una o varias ideas mediante la relación idea_agenda.
-- Un concepto puede nacer también directamente, sin una idea previa.
-- El concepto agrupa el objetivo y el historial de desarrollo.
+## 2. Estados y transiciones
 
-**Ejemplo:** desarrollar una pizza de higos, prosciutto y queso azul adaptada a la identidad, el horno, los costes y el servicio de Sol de Nit.
+### 2.1 Estados permitidos
 
-### 3. Pruebas — experimentación y validación
+| Estado | Significado |
+|---|---|
+| `CONCEPTO` | El concepto está definido. Todavía no hay pruebas registradas. |
+| `PRUEBA_1` | Primera prueba en cocina. |
+| `EVALUACION_1` | Evaluada en mesa (1-2 mesas, feedback recogido). |
+| `MODIFICACION` | Receta ajustada tras feedback. |
+| `PRUEBA_2` | Segunda prueba con receta modificada. |
+| `VALIDACION` | Pruebas revisadas y checklist + receta definitiva + imagen definitiva. Producto aprobado, pendiente de alta en Catálogo. |
+| `PRODUCTO` | Entrada en Catálogo creada. Producto incorporado a la oferta. |
 
-Las pruebas son las iteraciones prácticas de un concepto. No son ideas nuevas ni conceptos independientes.
+### 2.2 Transiciones válidas
 
-- Cada iteración se registra en development_tests y pertenece a una Agenda mediante agenda_id.
-- Se documentan receta utilizada, cantidades, modificaciones, resultado, observaciones e imágenes.
-- Se pueden añadir comentarios del equipo y feedback de mesas.
-- Se conserva el historial: una prueba posterior no debe borrar la anterior.
-- El objetivo es validar receta, sabor, presentación, operativa, coste y viabilidad de servicio.
+```
+CONCEPTO     → PRUEBA_1
+PRUEBA_1     → EVALUACION_1
+EVALUACION_1 → MODIFICACION | PRUEBA_2 (si OK en primera)
+MODIFICACION → PRUEBA_2
+PRUEBA_2     → VALIDACION
+VALIDACION   → PRODUCTO
+```
 
-Un concepto puede necesitar una o varias pruebas. No se convierte en producto aprobado solo por haber creado una prueba.
+### 2.3 Reglas
 
-### 4. Producto aprobado — decisión de incorporación
+- **NO** se puede saltar estados (excepto: si la primera evaluación es
+  excelente, `EVALUACION_1 → PRUEBA_2` está permitido).
+- **NO** se puede volver atrás una vez creado el `PRODUCTO` en catálogo.
+  Si hay que rehacer, se crea un nuevo desarrollo.
+- **Las pruebas se conservan siempre** (historial completo en
+  `development_tests`).
 
-Un producto está aprobado cuando el concepto ha superado las pruebas y la evaluación final confirma que está listo para incorporarse a la oferta.
+---
 
-La aprobación debe apoyarse en la validación definida por la aplicación: receta definitiva, requisitos operativos, coste y documentación necesaria. En el flujo técnico actual, el estado VALIDACION representa la revisión final previa a crear la entrada del catálogo.
+## 3. Acciones contextuales
 
-**Aprobar no es todavía lo mismo que incorporar:** la decisión de aprobación precede a la creación/alta en Catálogo.
+Cada estado sugiere la siguiente acción lógica:
 
-### 5. Catálogo — producto incorporado
+| Estado | Botón principal |
+|---|---|
+| `CONCEPTO` | `[ Crear Prueba 1 ]` |
+| `PRUEBA_1` | `[ Registrar resultado ]` |
+| `EVALUACION_1` | `[ Crear evaluación de mesa ]` |
+| `MODIFICACION` | `[ Crear Prueba 2 ]` |
+| `PRUEBA_2` | `[ Validar producto ]` |
+| `VALIDACION` | `[ Crear producto en catálogo ]` |
+| `PRODUCTO` | `[ Generar propuestas de emplatado ]` |
 
-El Catálogo contiene los productos que ya han sido aprobados e incorporados.
+---
 
-- En el modelo actual, el producto se registra en catalogos.
-- Se conserva la receta definitiva y la información necesaria para operar y servir el producto.
-- La relación con su concepto de origen se conserva mediante agenda_catalogo cuando corresponde.
-- Desde aquí pueden gestionarse ficha técnica, precio, emplatado, vajilla y conservación.
+## 4. Validación
 
-Un producto del Catálogo no debe tratarse como una idea pendiente de desarrollar. Si se quiere modificar sustancialmente, se debe abrir un nuevo concepto de desarrollo vinculado al producto de origen, conservando el historial.
+Antes de permitir crear el producto en catálogo, la app muestra un
+checklist de requisitos:
 
-## Correspondencia entre términos y datos
+- [ ] Prueba 1 realizada
+- [ ] Feedback recogido
+- [ ] Modificaciones realizadas
+- [ ] Prueba 2 realizada
+- [ ] Feedback revisado
+- [ ] Receta definitiva (jsonb `receta_final`)
+- [ ] Imagen definitiva (al menos 1 imagen en `catalogo_images`)
 
-| Término funcional | Nombre técnico actual | Función |
+Solo cuando todos los checks están marcados, el botón `[ Crear producto ]`
+se habilita.
+
+---
+
+## 4b. Anatomía de una Prueba
+
+Cada prueba (fila en `development_tests`) tiene:
+
+| Campo | Tipo | Para qué |
 |---|---|---|
-| Idea | ideas | Biblioteca de inspiración |
-| Concepto | agendas | Propuesta concreta que se desarrolla |
-| Prueba | development_tests | Iteración de experimentación de un concepto |
-| Producto aprobado | Estado de validación del concepto (VALIDACION) | Decisión de que está listo para incorporarse |
-| Catálogo | catalogos | Productos aprobados e incorporados |
+| `numero` | smallint | Secuencia dentro de la agenda (1, 2, 3…). Único por agenda. |
+| `fecha` | date | Cuándo se hizo. Por defecto hoy. |
+| `estado` | enum | `PENDIENTE` / `REALIZADA` / `DESCARTADA`. |
+| `objetivo` | text | Qué se quiere probar en esta vuelta ("subir el dulzor", "cambiar el emplatado"). |
+| `receta_utilizada` | text | Versión de la receta que se probó (resumen libre). |
+| `modificaciones` | text | Qué cambió respecto de la prueba anterior. |
+| `resultado` | text | Cómo salió (observaciones gruesas). |
+| `observaciones` | text | Notas libres adicionales (no estructuradas). |
+| `ficha_generada` | jsonb | Texto técnico: ingredientes, cantidades, pasos, tiempos, temperaturas. Editable. |
+| `evaluacion` | jsonb | `{respuestas: {…}, puntos: N, resultado: 'APTA'\|'REPASA'}`. |
 
-Relaciones principales:
+Y ENLAZADO a la prueba:
 
-- idea_agenda: conecta ideas con conceptos. Una idea puede dar lugar a varios conceptos.
-- development_tests.agenda_id: conecta cada prueba con su concepto.
-- agenda_catalogo: conecta el concepto desarrollado con el producto incorporado al catálogo.
+| Tabla | Relación | Uso |
+|---|---|---|
+| `test_images` | 1:N | Fotos/documentos de la prueba (path en Storage). |
+| `test_comments` | 1:N | Comentarios cronológicos libres con autor + timestamp. |
+| `test_feedback` | 1:N | Datos por mesa servida: valoración, criterio, observación. |
 
-**Importante:** «Agenda» es el nombre técnico heredado de la entidad. En el lenguaje funcional y en las descripciones de la aplicación debemos hablar de **Concepto**. No debe confundirse con una agenda de calendario.
+**Diferencia entre Comentario y Feedback de mesa:**
+- **Comentario**: nota libre del equipo ("probé con manzana Reineta en vez de Golden — mejor acidez"). Es interno.
+- **Feedback de mesa**: datos estructurados del cliente en servicio real. Mide satisfacción externa.
 
-## Sugerencias semanales: planificación transversal
+**Diferencia entre `observaciones` y `Comentario`:**
+- `observaciones` es un campo resumen de la prueba (1 valor por prueba).
+- `test_comments` es un log cronológico (N valores por prueba).
 
-Sugerencias no es una etapa adicional del ciclo de vida. Es una herramienta de planificación que permite decidir qué merece atención durante una semana concreta.
+---
+
+## 4c. Flujo completo de una prueba
+
+```
+1. CREAR Prueba #N
+   └─ objetivo + fecha (auto-hoy) + estado=PENDIENTE
+   └─ se crea la fila; `numero` se asigna auto (siguiente al max de la agenda)
+
+2. TRABAJAR en cocina
+   └─ ir actualizando `receta_utilizada`, `modificaciones` durante el proceso
+   └─ subir fotos: click "Subir" en la galería → Storage path = tests/{id}/{sha}.{ext}
+   └─ dejar notas: click "+ Añadir" en Comentarios
+
+3. EVALUAR resultado
+   └─ marcar `resultado` y cambiar `estado` → REALIZADA o DESCARTADA
+
+4. GENERAR Ficha de prueba (IA)
+   └─ click "Generar ficha de prueba" → OpenRouter con PROMPT_FICHA_TEST
+   └─ inputs: titulo agenda + objetivo + receta + modificaciones + ingredientes
+   └─ output: ficha markdown estructurada (categoría, ingredientes,
+              mise en place, pasos con °C y minutos, puntos críticos, emplatado)
+   └─ editable: podés reescribirla y guardarla antes de cerrar
+
+5. SERVIR en mesa (opcional)
+   └─ por cada mesa servida, click "+ Añadir" en Feedback de mesa
+   └─ mesa, nº personas, valoración 1-5, criterio, observación, fecha
+
+6. EVALUAR MÍNIMOS (cuando creés que está lista)
+   └─ click "Evaluar mínimos" → 5 checks
+   └─ 5/5 → resultado="APTA para servicio" (verde)
+   └─ <5/5 → "REPASA antes de servir" (amarillo)
+   └─ se guarda en `evaluacion`
+
+7. ITERAR o PROMOVER
+   └─ si hay que ajustar → crear Prueba #N+1 copiando lo aprendido
+   └─ si está APTA → mover agenda a estado MODIFICACION/VALIDACION/PRODUCTO
+```
+
+---
+
+## 5. Conversión a producto
+
+Al validar:
+
+1. Estado de la agenda → `PRODUCTO`.
+2. Se crea fila en `catalogos` con datos pre-rellenados desde la agenda.
+3. Se crea fila en `agenda_catalogo` (relación N:M).
+4. `receta_final` (jsonb de la agenda) → `receta_estructurada` (jsonb del catálogo).
+5. Imágenes marcadas como definitivas → asociadas al catálogo.
+
+---
+
+## 6. Emplatado (IA)
+
+Después de `PRODUCTO`:
+
+1. Backend llama a MiniMax API con contexto (receta, ingredientes, objetivo).
+2. IA devuelve 3 propuestas de emplatado (JSON).
+3. Backend inserta 3 filas en `plating_proposals` con `orden=1,2,3`.
+4. David revisa y marca una como `ELEGIDA`.
+
+Si David quiere regenerar, se crean nuevas propuestas (orden 4,5,6) — las
+anteriores se mantienen como historial.
+
+---
+
+## 7. Vajilla (IA)
+
+Después de elegir propuesta de emplatado:
+
+1. Backend lee inventario completo de `ware`.
+2. Llama a MiniMax API con contexto (producto + emplatado + inventario).
+3. IA devuelve 3 combinaciones de vajilla.
+4. Backend inserta N filas en `catalogo_ware` con `estado='PROPUESTA'`.
+5. David revisa y marca cada pieza como `ELEGIDA` o `DESCARTADA`.
+
+---
+
+## 8. Línea temporal
+
+Cada cambio importante genera un evento en `agendas.timeline` (jsonb):
+
+```json
+[
+  {"ts": "2026-09-22T19:00:00Z", "tipo": "CONCEPTO_CREADO", "desc": "..."},
+  {"ts": "2026-09-22T20:00:00Z", "tipo": "PRUEBA_INICIADA", "desc": "Prueba 1"},
+  {"ts": "2026-09-23T10:00:00Z", "tipo": "EVALUACION", "desc": "Mesa 12, 2 personas"},
+  {"ts": "2026-09-24T15:00:00Z", "tipo": "MODIFICACION", "desc": "..."},
+  {"ts": "2026-09-25T12:00:00Z", "tipo": "PRODUCTO_CREADO", "desc": "Catálogo #42"}
+]
+```
+
+Eventos generados automáticamente por el backend al:
+- crear agenda con `estado_desarrollo`
+- cambiar `estado_desarrollo`
+- crear prueba
+- crear feedback
+- validar
+- crear producto
+- generar propuesta de emplatado
+- elegir propuesta de emplatado
+- elegir vajilla
+
+---
+
+## 9. Reglas operativas
+
+| Acción | Efecto |
+|---|---|
+| Borrar agenda (con FK CASCADE) | Borra todas sus pruebas, feedback y eventos. |
+| Borrar idea | No afecta a agendas que la referencian (no CASCADE desde ideas). |
+| Borrar catálogo | No afecta a agendas que lo producen (la relación se borra). |
+| Cambiar `estado_desarrollo` | Genera evento en timeline automáticamente. |
+| Validar producto | Inmutable: una vez creado el catálogo, no se vuelve atrás. |
+| Regenerar propuestas de emplatado | Crea nuevas filas, NO sobrescribe. |
+
+---
+
+## Sugerencias semanales — planificación transversal
+
+Sugerencias no es una etapa adicional del ciclo Idea → Concepto → Pruebas → Producto aprobado → Catálogo. Es una herramienta de planificación para decidir qué merece atención durante una semana concreta.
 
 La búsqueda para añadir sugerencias debe poder consultar tres orígenes:
 
-| Origen seleccionable | Qué significa sugerirlo | Acción esperada al seleccionarlo |
+| Origen | Qué significa sugerirlo | Acción que se puede valorar |
 |---|---|---|
-| Idea | Merece la pena explorar esta inspiración | Valorar si se convierte en concepto |
-| Concepto | Merece la pena avanzar en un desarrollo existente | Iniciar o continuar sus pruebas, o resolver el siguiente paso pendiente |
-| Producto aprobado / Catálogo | Merece la pena revisar un producto existente | Valorar recuperación, actualización, estacionalidad, promoción o vuelta a la carta |
+| **Idea** | Explorar una inspiración | Valorar si se convierte en Concepto |
+| **Concepto** | Avanzar un desarrollo existente | Iniciar o continuar sus Pruebas, o resolver el siguiente paso pendiente |
+| **Producto aprobado / Catálogo** | Revisar un producto existente | Valorar recuperación, actualización, estacionalidad, promoción o vuelta a la carta |
 
-La selección semanal no cambia automáticamente el estado del elemento de origen ni lo convierte en tarea, prueba o producto. La sugerencia es una referencia de planificación; la decisión y la acción posterior se realizan explícitamente.
+La selección semanal no cambia automáticamente el estado del elemento de origen ni lo convierte en tarea, prueba o producto. La sugerencia es una referencia de planificación; la decisión y la acción posterior se realizan explícitamente. También debe poder crearse una sugerencia manual sin vincularla inicialmente a un registro existente.
 
-También debe poder crearse una sugerencia manual, sin vincularla inicialmente a un registro existente.
+### Reglas funcionales
 
-### Reglas para la página Sugerencias
-
-1. Buscar en Ideas, Conceptos y Catálogo desde una única experiencia de búsqueda, con filtros o pestañas por tipo de origen.
-2. Mostrar siempre una etiqueta visible del origen: **Idea**, **Concepto** o **Producto aprobado**.
-3. Al elegir un registro, conservar su referencia y precargar título, descripción y categoría cuando existan; no duplicar el registro original.
-4. Permitir añadir observaciones específicas de la semana: por qué se propone, qué se quiere conseguir o qué acción se plantea.
+1. Buscar en Ideas, Conceptos y Catálogo desde una experiencia común, con filtros o pestañas por tipo de origen.
+2. Mostrar siempre una etiqueta visible: **Idea**, **Concepto** o **Producto aprobado**.
+3. Al seleccionar un registro, conservar su referencia y precargar título, descripción y categoría cuando existan; no duplicar el registro original.
+4. Permitir observaciones específicas de la semana: por qué se propone y qué se quiere conseguir.
 5. Mantener los estados de la sugerencia separados de los estados del ciclo de vida: pendiente, en valoración, seleccionada o descartada.
 6. No convertir una sugerencia seleccionada automáticamente en una prueba ni alterar el estado de su Idea, Concepto o producto de Catálogo.
-7. Evitar añadir el mismo registro varias veces a la misma semana, salvo que exista una razón explícita para ello.
+7. Evitar duplicar el mismo registro en una semana, salvo que exista una razón explícita.
 
-### Consideración técnica antes de ampliar la búsqueda
+### Consideración técnica pendiente
 
-La tabla actual public.sugerencias_semanales solo tiene idea_id. Por tanto, hoy puede vincular una sugerencia a una Idea, pero no puede referenciar correctamente un Concepto (agendas) ni un producto del Catálogo (catalogos).
+La tabla actual `public.sugerencias_semanales` solo tiene `idea_id`. Por tanto, hoy puede vincular una sugerencia a una Idea, pero no puede referenciar correctamente un Concepto (`agendas`) ni un producto del Catálogo (`catalogos`).
 
-Antes de implementar la búsqueda completa, hay que ampliar el modelo de datos. La opción preferida es añadir agenda_id y catalogo_id como claves foráneas, mantener idea_id y añadir una restricción CHECK que permita como máximo una referencia de origen no nula. Así se conservan las sugerencias manuales sin vínculo y se mantiene la integridad referencial.
+Antes de implementar la búsqueda completa, hay que ampliar el modelo de datos. La opción preferida es añadir `agenda_id` y `catalogo_id` como claves foráneas, mantener `idea_id` y añadir una restricción CHECK que permita como máximo una referencia de origen no nula. Así se conservan las sugerencias manuales sin vínculo y se mantiene la integridad referencial.
 
-**No se debe implementar la búsqueda de Conceptos y Catálogo guardando solo sus títulos en texto ni reutilizando idea_id.** Tampoco se debe modificar la base de datos desde el repositorio: la migración debe revisarse y ejecutarse expresamente en el proyecto Supabase correcto.
+**No se debe implementar la búsqueda de Conceptos y Catálogo guardando solo sus títulos en texto ni reutilizando `idea_id`.** La ampliación de la base de datos debe revisarse y ejecutarse expresamente en el proyecto Supabase correcto; no se modifica desde el repositorio.
 
-## Qué debe quedar claro en cada página
+---
 
-- **Ideas:** biblioteca de inspiración; todavía no son conceptos desarrollados ni productos aprobados.
-- **Sugerencias:** planificación semanal transversal; puede proponer Ideas, Conceptos o productos del Catálogo, sin cambiar su estado.
-- **Conceptos / Pruebas:** cada concepto agrupa su objetivo y sus pruebas; las pruebas son iteraciones del concepto.
-- **Pipeline:** vista del avance de los conceptos por sus estados de desarrollo.
-- **Pendientes:** acciones necesarias para avanzar conceptos existentes; no es una lista de ideas ni de sugerencias semanales.
-- **Catálogo:** productos aprobados e incorporados; no es la biblioteca de ideas ni el espacio de experimentación.
-- **Dashboard semanal:** seguimiento de objetivos y actividad; no sustituye al ciclo de desarrollo.
-- **Documentación:** referencia oficial de estas definiciones y relaciones.
+## 10. Pendientes (panel `/pendientes`)
 
-## Regla de mantenimiento
+El panel deriva su contenido del estado real de los desarrollos:
 
-Cualquier cambio en nombres, estados, relaciones o comportamiento del ciclo de vida debe actualizar este documento y las descripciones de las páginas afectadas. Si la implementación real no coincide con lo documentado, debe señalarse como pendiente; no se debe presentar una funcionalidad futura como si ya estuviera disponible.
+```
+🔴 URGENTE (>3 días esperando)
+🟠 HOY (1-3 días)
+🟡 ESTA SEMANA (4-7 días)
+🟢 LISTO PARA PRODUCTO (checklist completo)
+```
+
+**Reglas:**
+
+- Una agenda está en `🔴 URGENTE` si su última acción fue hace más de 3
+  días y no está en estado `PRODUCTO`.
+- Una agenda está en `🟢 LISTO PARA PRODUCTO` si su estado es `VALIDACION`
+  y el checklist está completo.
+- Una agenda está en `🟠 HOY` si su última prueba / feedback es de hoy.
+- El resto van a `🟡 ESTA SEMANA`.
+
+---
+
+## 11. Métricas operativas (futuro)
+
+- Tiempo medio en cada estado
+- Tasa de éxito en primera prueba
+- Tiempo medio IDEA → PRODUCTO
+- Número de propuestas de emplatado por producto
+- Vajilla más usada
+
+(Por implementar en versiones futuras. Hoy se derivan de `agendas.timeline`.)
