@@ -36,6 +36,7 @@ export const PendientesPage = () => {
         return (
             <div>
                 <h1 className="text-lg font-semibold text-primary">Pendientes</h1>
+                <p className="mt-1 text-sm text-tertiary">Acciones necesarias para avanzar los conceptos que ya están en desarrollo; no incluye ideas por valorar ni sugerencias semanales.</p>
                 <p className="mt-3 text-sm text-tertiary">🎉 No hay pendientes. Todos los desarrollos están al día.</p>
             </div>
         );
@@ -52,7 +53,7 @@ export const PendientesPage = () => {
         <div className="space-y-4">
             <header>
                 <h1 className="text-lg font-semibold text-primary">Pendientes</h1>
-                <p className="text-sm text-tertiary">Derivado del estado real de cada desarrollo.</p>
+                <p className="text-sm text-tertiary">Acciones necesarias para avanzar los conceptos que ya están en desarrollo, priorizadas según su estado y tiempo sin actividad.</p>
             </header>
 
             {(["ROJO", "NARANJA", "AMARILLO", "VERDE"] as const).map(key => {
