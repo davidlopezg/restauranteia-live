@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 import { AppSidebar, SidebarToggle } from "@/features/layout/app-sidebar";
 import { AppTopbar } from "@/features/layout/app-topbar";
-import { WorkflowRibbon } from "@/features/documentation/product-workflow-guide";
 import { useIsMobile } from "@/features/layout/use-responsive-sidebar";
 
-// Shell de la app: navegación + recordatorio persistente del ciclo de producto + contenido.
+// Shell de la app: navegación + contenido.
 export const Shell = () => {
     const isMobile = useIsMobile();
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -26,7 +25,6 @@ export const Shell = () => {
                     <SidebarToggle onClick={() => setSidebarOpen(true)} />
                 </div>
                 <AppTopbar onOpenSearch={openSearch} />
-                <WorkflowRibbon />
                 <main className="flex-1 overflow-y-auto p-4 md:p-6">
                     <Outlet />
                 </main>
