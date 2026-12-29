@@ -44,9 +44,14 @@ Sugerencias organiza qué propuestas queremos valorar o priorizar en una semana.
 
 Cada resultado debe mostrar claramente su origen y fase. Si un desarrollo aprobado ya tiene su ficha de Catálogo, se debe mostrar una sola entrada canónica para evitar duplicados.
 
-**Limitación técnica actual:** la tabla `public.sugerencias_semanales` solo conserva `idea_id`; la interfaz actual únicamente carga la biblioteca `ideas`. Para enlazar también conceptos/desarrollos y productos del catálogo será necesario ampliar el modelo para guardar el tipo y el identificador de origen. No se debe resolver copiando el título sin conservar la relación con el registro original.
+**Modelo de origen de Sugerencias:** `public.sugerencias_semanales` conserva una referencia opcional y mutuamente excluyente:
+- `idea_id` → `notion_migration.ideas(id)`.
+- `agenda_id` → `notion_migration.agendas(id)`.
+- `catalogo_id` → `notion_migration.catalogos(id)`.
 
-Esta ampliación requiere una migración SQL y cambios de interfaz. No se ha aplicado ningún cambio en Supabase.
+Las relaciones de trazabilidad del ciclo ya existentes se reutilizan: `idea_agenda` vincula Ideas con Conceptos y `agenda_catalogo` vincula Conceptos con Catálogo. No se relacionan registros por coincidencia de título. En el buscador, un Concepto que tenga una relación explícita con Catálogo se oculta como opción independiente y se muestra el registro de Catálogo como entrada canónica. Las Ideas se mantienen como origen diferenciado.
+
+La migración `admin-web/migration/phase-11-sugerencias-origen.sql` añade las dos referencias y la restricción de origen único. Debe ejecutarse manualmente en el proyecto Supabase `iprvxvsqpvsbvqbnfvly` antes de desplegar la versión de interfaz que escribe esas columnas. La aplicación no cambia estados ni registros de origen al añadir una sugerencia.
 
 ---
 
