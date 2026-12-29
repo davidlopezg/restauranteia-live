@@ -92,6 +92,26 @@ export function flattenLeaves(items: NavItem[] = NAV_ITEMS): NavLeaf[] {
 }
 
 /** Etiqueta de topbar para una sección (sin el id concreto). */
+/** Descripción breve y funcional que acompaña al título de cada sección en la barra superior. */
+export const PAGE_DESCRIPTIONS: Record<string, string> = {
+    "/": "Estado de conexión y acceso al entorno de administración.",
+    "/cadencia": "Seguimiento semanal de objetivos, productos completados y deuda acumulada.",
+    "/ideas": "Biblioteca de inspiración y oportunidades. Una idea pasa a concepto cuando decides desarrollarla.",
+    "/sugerencias": "Planificación semanal de propuestas. Organiza prioridades sin alterar la fase de desarrollo de cada producto.",
+    "/agendas": "Conceptos y desarrollos gastronómicos: concreta ideas y registra sus pruebas hasta la aprobación.",
+    "/desarrollo": "Vista del avance de los conceptos y productos que están en proceso de desarrollo.",
+    "/pendientes": "Acciones que requieren atención, priorizadas según el estado y el tiempo sin actividad.",
+    "/catalogos": "Productos aprobados e incorporados al catálogo, con sus fichas y datos definitivos.",
+    "/conservacion": "Consulta pautas y recomendaciones de conservación de productos y elaboraciones.",
+    "/evaluaciones": "Consulta las valoraciones y el feedback recogido durante las pruebas y el servicio.",
+    "/emplatado": "Generación y revisión de propuestas de emplatado para productos aprobados.",
+    "/vajilla": "Inventario y selección de vajilla para las propuestas de emplatado.",
+    "/ideas-creativas": "Genera ideas mediante métodos creativos y guarda las que quieras desarrollar.",
+    "/ideas-cientificas": "Explora combinaciones de ingredientes desde la química y la ciencia de los alimentos.",
+    "/documentacion": "Criterios, conceptos y procesos que explican cómo funciona la aplicación y su flujo gastronómico.",
+    "/settings": "Configuración de proveedores de IA, modelos y plantillas.",
+};
+
 export const SECTION_TITLES: Record<string, string> = {
     "/cadencia": "Dashboard",
     "/desarrollo": "Pipeline",
